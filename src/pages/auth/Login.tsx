@@ -40,12 +40,12 @@ export default function LoginPage() {
 
     setIsLoading(true);
     try {
-      await login({ login: loginValue, password, type: role });
+      const confirmedRole = await login({ login: loginValue, password, type: role });
       toast.success("Connexion réussie !");
       setTimeout(() => {
-        if (role === "administrateur") navigate("/admin/dashboard");
-        else if (role === "secretaire") navigate("/secretaire/dashboard");
-        else navigate("/enseignant/dashboard");
+        if (confirmedRole === "administrateur") navigate("/admin/dashboard");
+        else if (confirmedRole === "secretaire") navigate("/secretaire/dashboard");
+        else if (confirmedRole === "enseignant") navigate("/enseignant/dashboard");
       }, 500);
     } catch (error: unknown) {
       const message =

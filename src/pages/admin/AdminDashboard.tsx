@@ -9,6 +9,7 @@ import UserModal from "../../components/UserModal";
 import type { User, Role, Status } from "../../types";
 import { adminService } from "../../services/admin.service";
 import { toast } from "react-toastify";
+import { useAuth } from "../../context/useAuth";
 
 interface ConfirmModalProps {
   isOpen: boolean; title: string; message: string;
@@ -54,6 +55,7 @@ interface SystemStats {
 }
 
 export default function AdminDashboard() {
+  const { user: currentUser } = useAuth();
   const [usersList, setUsersList] = useState<User[]>([]);
   const [systemStats, setSystemStats] = useState<SystemStats | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -82,6 +84,7 @@ export default function AdminDashboard() {
 
       if (usersRes.status === "fulfilled") {
         const mappedUsers: User[] = usersRes.value.data.map((u) => ({
+          ...u,
           id: String(u.id), login: u.login, nom: u.nom, email: u.email,
           role: u.role as Role, status: u.status as Status, last_login_at: u.last_login_at,
         }));
@@ -206,6 +209,27 @@ export default function AdminDashboard() {
 
   const handleDelete = (user: User) => {
     if (user.id == null) return;
+
+    // 1. Un admin ne peut pas se supprimer lui-même
+    if (String(user.id) === String(currentUser?.id)) {
+      toast.error("SÉCURITÉ : Vous ne pouvez pas supprimer votre propre compte.");
+      return;
+    }
+
+    // 2. Un admin ne peut pas supprimer celui qui l'a ajouté
+    // On vérifie le créateur si l'information est disponible (ex: added_by ou created_by)
+    const addedBy = (currentUser as any)?.added_by || (currentUser as any)?.created_by;
+    if (addedBy && String(user.id) === String(addedBy)) {
+      toast.error("SÉCURITÉ : Vous ne pouvez pas supprimer l'administrateur qui a créé votre compte.");
+      return;
+    }
+
+    // 3. Un admin ne peut pas supprimer un autre admin, SAUF s'il est l'admin principal
+    const isPrincipalAdmin = currentUser?.login === "admin" || (currentUser as any)?.rol_usr === "PRINCIPAL";
+    if (user.role === "administrateur" && !isPrincipalAdmin) {
+      toast.error("DROITS INSUFFISANTS : Seul l'administrateur principal peut supprimer d'autres administrateurs.");
+      return;
+    }
 
     const userId = user.id;
     setConfirmModal({

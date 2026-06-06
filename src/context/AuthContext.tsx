@@ -77,7 +77,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(true);
       try {
         const response = (await authService.login(credentials)) as LoginResponse;
-        const { access_token, data, type } = response;
+        
+        // Extraction selon la nouvelle structure backend : response.data contient type, access_token, user
+        const { access_token, type, user: apiUser } = response.data;
 
         // Construire un objet utilisateur unifié selon le rôle
         let userName  = "";
@@ -85,20 +87,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         let userLogin = "";
 
         if (type === "administrateur") {
-          userLogin = (data.user_log_adm as string) || "";
-          // L'admin peut ne pas avoir de nom/prénom renseignés
-          userName  = data.nom_adm && data.pren_adm
-            ? `${data.pren_adm} ${data.nom_adm}`.trim()
+          userLogin = (apiUser.user_log_adm as string) || (apiUser.login as string) || "";
+          userName  = apiUser.nom_adm && apiUser.pren_adm
+            ? `${apiUser.pren_adm} ${apiUser.nom_adm}`.trim()
             : userLogin;
-          userEmail = (data.email_adm as string) || "admin@uvci.edu.ci";
+          userEmail = (apiUser.email_adm as string) || "admin@uvci.edu.ci";
         } else if (type === "secretaire") {
-          userLogin = (data.user_log_sp as string) || "";
-          userName  = `${data.pren_sp || ""} ${data.nom_sp || ""}`.trim();
-          userEmail = (data.email_sp as string) || "";
+          userLogin = (apiUser.user_log_sp as string) || (apiUser.login as string) || "";
+          userName  = `${apiUser.pren_sp || ""} ${apiUser.nom_sp || ""}`.trim();
+          userEmail = (apiUser.email_sp as string) || "";
         } else if (type === "enseignant") {
-          userLogin = (data.user_log_ens as string) || "";
-          userName  = `${data.pren_ens || ""} ${data.nom_ens || ""}`.trim();
-          userEmail = (data.email_ens as string) || "";
+          userLogin = (apiUser.user_log_ens as string) || (apiUser.login as string) || "";
+          userName  = `${apiUser.pren_ens || ""} ${apiUser.nom_ens || ""}`.trim();
+          userEmail = (apiUser.email_ens as string) || "";
         }
 
         // Fusionner avec toutes les données brutes de l'API (pour un accès flexible)
@@ -108,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           nom:   userName,
           email: userEmail,
           role:  type as Role,
-          ...data,
+          ...apiUser,
         };
 
         // Mettre à jour l'état React
@@ -120,6 +121,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.setItem("token", access_token);
         localStorage.setItem("user", JSON.stringify(userData));
         localStorage.setItem("role", type);
+
+        return type as Role;
       } finally {
         setLoading(false);
       }

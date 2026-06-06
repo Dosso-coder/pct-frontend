@@ -9,6 +9,7 @@ import { authService } from "../../services/auth.service";
 import { adminService } from "../../services/admin.service";
 import UserModal from "../../components/UserModal";
 import type { User } from "../../types";
+import { useAuth } from "../../context/useAuth";
 
 const navItems = [
   { name: "Tableau de Bord",            href: "/secretaire/dashboard",  icon: LayoutDashboard },
@@ -28,6 +29,7 @@ interface DepassementItem {
 }
 
 export default function SecretaireLayout() {
+  const { user, logout, loading, role } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const notifRef = useRef<HTMLDivElement>(null);
@@ -40,14 +42,9 @@ export default function SecretaireLayout() {
   const [depassementCount, setDepassementCount] = useState(0);
   const [notifLoading, setNotifLoading] = useState(false);
 
-  const [user, setUser] = useState<User | null>(() => {
-    const savedUser = localStorage.getItem("user");
-    return savedUser ? JSON.parse(savedUser) : null;
-  });
-
   useEffect(() => {
-    if (!user) navigate("/login");
-  }, [user, navigate]);
+    if (!loading && !user) navigate("/login");
+  }, [user, loading, navigate]);
 
   useEffect(() => {
     loadDashboard();
@@ -81,22 +78,19 @@ export default function SecretaireLayout() {
 
   const initials = user?.nom?.substring(0, 2).toUpperCase() || "SP";
 
-  const handleLogout = () => {
-    authService.logout();
-    setUser(null);
+  const handleLogout = async () => {
+    await logout();
   };
 
   const handleProfileSave = async (data: { nom?: string; email?: string; password?: string }) => {
     try {
-      await adminService.updateProfile(data);
-    } catch {
-      // continue even if API fails
-    } finally {
-      if (user) {
-        const updated = { ...user, ...data };
-        setUser(updated);
-        localStorage.setItem("user", JSON.stringify(updated));
+      const response = await adminService.updateProfile(data);
+      if (response.data) {
+        updateUser({ nom: response.data.nom, email: response.data.email });
       }
+    } catch {
+      // Si l'API échoue, on peut quand même mettre à jour localement si désiré
+    } finally {
       setIsProfileModalOpen(false);
     }
   };

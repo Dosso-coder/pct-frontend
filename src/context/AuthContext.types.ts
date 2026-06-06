@@ -32,16 +32,21 @@ export interface User extends AuthUser {
  * Correspond à ce que retourne AuthController::loginUser() dans le backend.
  */
 export interface LoginResponse {
+  /** Succès de la requête */
+  success: boolean;
   /** Message de confirmation ("Connexion reussie.") */
   message: string;
-  /** Type de compte connecté */
-  type: Role;
-  /** Type de token (toujours "Bearer") */
-  token_type: string;
-  /** Token d'accès à inclure dans les en-têtes Authorization */
-  access_token: string;
-  /** Données brutes du compte (champs différents selon le rôle) */
-  data: AuthUser;
+  /** Contenu de la réponse */
+  data: {
+    /** Type de compte connecté */
+    type: Role;
+    /** Type de token (toujours "Bearer") */
+    token_type: string;
+    /** Token d'accès à inclure dans les en-têtes Authorization */
+    access_token: string;
+    /** Données brutes du compte (champs différents selon le rôle) */
+    user: AuthUser;
+  };
 }
 
 /**
@@ -53,7 +58,7 @@ export interface AuthContextType {
   role: Role | null;
   token: string | null;
   loading: boolean;
-  login: (credentials: { type: string; login: string; password: string }) => Promise<void>;
+  login: (credentials: { type: string; login: string; password: string }) => Promise<Role>;
   logout: () => void;
   updateUser: (userData: Partial<User>) => void;
   isAdmin: boolean;

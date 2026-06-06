@@ -60,11 +60,14 @@ export interface AuthUser {
  * L'API retourne le type de compte, un token Bearer, et les données de l'utilisateur.
  */
 export interface LoginResponse {
-  message:      string;
-  type:         Role;
-  access_token: string;
-  token_type:   string;
-  data:         AuthUser;
+  success: boolean;
+  message: string;
+  data: {
+    type: Role;
+    token_type: string;
+    access_token: string;
+    user: AuthUser;
+  };
 }
 
 /**

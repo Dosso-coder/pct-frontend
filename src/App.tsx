@@ -119,8 +119,8 @@ function App() {
                 </Route>
               </Route>
 
-              {/* ── Routes secrétaire (rôle "secretaire" requis) ── */}
-              <Route element={<ProtectedRoute allowedRoles={["secretaire"]} />}>
+              {/* ── Routes secrétaire (rôle "secretaire" ou "administrateur" requis) ── */}
+              <Route element={<ProtectedRoute allowedRoles={["secretaire", "administrateur"]} />}>
                 <Route element={<SecretaireLayout />}>
                   <Route path="/secretaire/dashboard"   element={<SecretaireDashboard />} />
                   <Route path="/secretaire/enseignants" element={<EnseignantsList />} />
