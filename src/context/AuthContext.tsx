@@ -20,9 +20,9 @@
  *   const { user, role, login, logout, isAdmin } = useAuth();
  */
 import { useCallback, useState, type ReactNode } from "react";
-import type { Role } from "../types";
+import type { Role, User } from "../types";
 import { AuthContext } from "./AuthContext.context";
-import type { User, LoginResponse } from "./AuthContext.types";
+import type { LoginResponse } from "./AuthContext.types";
 import { authService } from "../services/auth.service";
 
 /**

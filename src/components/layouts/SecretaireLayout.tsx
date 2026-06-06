@@ -5,10 +5,8 @@ import {
   Bell, AlertTriangle, RefreshCw,
 } from "lucide-react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { authService } from "../../services/auth.service";
 import { adminService } from "../../services/admin.service";
 import UserModal from "../../components/UserModal";
-import type { User } from "../../types";
 import { useAuth } from "../../context/useAuth";
 
 const navItems = [
@@ -29,7 +27,7 @@ interface DepassementItem {
 }
 
 export default function SecretaireLayout() {
-  const { user, logout, loading, role } = useAuth();
+  const { user, logout, loading, updateUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const notifRef = useRef<HTMLDivElement>(null);

@@ -7,25 +7,7 @@
  * NOTE : Ces types complètent ceux de src/types/index.ts
  * en ajoutant des détails propres à la gestion de session.
  */
-import type { AuthUser, Role } from "../types";
-
-/**
- * User — Représentation complète de l'utilisateur connecté dans le contexte.
- * Étend AuthUser (données brutes de l'API) avec des champs normalisés
- * communs aux trois rôles pour simplifier leur utilisation.
- */
-export interface User extends AuthUser {
-  /** Identifiant unique (peut être un login string ou un id_ens number) */
-  id?: string | number;
-  /** Login de connexion */
-  login?: string;
-  /** Nom complet affiché dans l'interface */
-  nom?: string;
-  /** Email de l'utilisateur */
-  email?: string;
-  /** Rôle dans l'application */
-  role?: Role;
-}
+import type { AuthUser, Role, User } from "../types";
 
 /**
  * LoginResponse — Structure exacte de la réponse du serveur après connexion.
